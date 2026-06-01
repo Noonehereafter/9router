@@ -39,3 +39,51 @@ Bạn cần lấy các thông tin này từ nhà cung cấp OIDC (IdP) của b�
 1.  Nhấn nút **Test connection (Kiểm tra kết nối)** để 9Router thử giao tiếp với nhà cung cấp OIDC. Quá trình này sẽ xác minh Issuer URL và Client ID/Secret.
 2.  Sau khi kiểm tra thành công, nhấn **Save auth mode (Lưu chế độ xác thực)** để áp dụng thay đổi.
 3.  Đăng xuất và thử đăng nhập lại bằng nút OIDC mới xuất hiện.
+
+---
+
+## Phụ lục: Cách lấy thông tin OIDC từ Google (Miễn phí)
+
+Nếu bạn muốn sử dụng tài khoản Google để đăng nhập vào 9Router, hãy làm theo các bước sau để lấy Issuer URL, Client ID và Client Secret.
+
+### 1. Tạo dự án và cấu hình Google Cloud Console
+
+1. Truy cập vào [Google Cloud Console](https://console.cloud.google.com/).
+2. Đăng nhập bằng tài khoản Google của bạn.
+3. Ở góc trên bên trái, nhấp vào danh sách thả xuống chọn dự án và nhấp vào **New Project (Dự án mới)**. Đặt tên cho dự án (ví dụ: `9router-auth`) và nhấp vào **Create (Tạo)**.
+4. Sau khi dự án được tạo, hãy chọn dự án đó để bắt đầu cấu hình.
+
+### 2. Cấu hình Màn hình đồng ý OAuth (OAuth consent screen)
+
+Trước khi tạo thông tin xác thực, bạn cần thiết lập màn hình đồng ý:
+1. Trong menu điều hướng bên trái, chọn **APIs & Services (API và Dịch vụ)** > **OAuth consent screen (Màn hình đồng ý OAuth)**.
+2. Chọn **User Type (Loại người dùng)** là **External (Bên ngoài)** (hoặc Internal nếu bạn dùng Google Workspace cho doanh nghiệp). Nhấp vào **Create (Tạo)**.
+3. Điền các thông tin bắt buộc:
+   * **App name (Tên ứng dụng):** `9Router Dashboard`
+   * **User support email (Email hỗ trợ người dùng):** Chọn email của bạn.
+   * Cuộn xuống dưới cùng và nhập email của bạn vào phần **Developer contact information (Thông tin liên hệ của nhà phát triển)**.
+4. Nhấp vào **Save and Continue (Lưu và tiếp tục)**.
+5. Trong bước **Scopes (Phạm vi)**, bạn không cần thêm gì đặc biệt. Nhấp vào **Save and Continue**.
+6. Trong bước **Test users (Người dùng thử nghiệm)** (chỉ hiện ra nếu bạn chọn loại External), hãy **Add users (Thêm người dùng)** và nhập các email Google mà bạn muốn cho phép đăng nhập vào dashboard. Sau đó nhấp **Save and Continue**.
+
+### 3. Tạo Client ID và Client Secret
+
+1. Vẫn trong menu điều hướng, chọn **Credentials (Thông tin xác thực)**.
+2. Nhấp vào nút **+ CREATE CREDENTIALS (+ TẠO THÔNG TIN XÁC THỰC)** ở trên cùng và chọn **OAuth client ID (ID ứng dụng khách OAuth)**.
+3. Ở mục **Application type (Loại ứng dụng)**, chọn **Web application (Ứng dụng web)**.
+4. Đặt tên (ví dụ: `9Router Web Client`).
+5. Ở phần **Authorized redirect URIs (URI chuyển hướng được ủy quyền)**, nhấp vào **ADD URI (THÊM URI)**.
+   * Dán **Redirect URI** từ giao diện cài đặt của 9Router vào đây. (Ví dụ: `http://localhost:20128/api/auth/oidc/callback` hoặc `http://<IP_CỦA_BẠN>:20128/api/auth/oidc/callback`).
+6. Nhấp vào **Create (Tạo)**.
+7. Một bảng pop-up sẽ hiện ra chứa **Client ID** và **Client secret**. Hãy copy và dán chúng vào mục tương ứng trong cài đặt 9Router.
+
+### 4. Điền thông tin vào 9Router
+
+Quay lại bảng điều khiển cài đặt 9Router và điền:
+* **Issuer URL:** `https://accounts.google.com`
+* **Client ID:** *(Dán mã vừa lấy ở trên)*
+* **Client Secret:** *(Dán mã vừa lấy ở trên)*
+* **Scopes:** `openid profile email` (giữ nguyên)
+* **Login Button Label:** `Sign in with Google` (hoặc tên tùy thích)
+
+Sau đó nhấn **Test connection** và **Save auth mode**!
